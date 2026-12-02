@@ -6,7 +6,7 @@ workflows:
     '.github/workflows/benchmark.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-dotnet@v6.1.0'
-        - 'actions/setup-node@v7.1.0'
+        - 'actions/setup-node@v7.2.0'
         - 'actions/upload-artifact@v7.0.2'
         - 'martincostello/benchmarkdotnet-results-publisher@v2.1.1'
         - 'martincostello/github-automation@get-github-token/v4.3.3'
@@ -14,7 +14,7 @@ workflows:
         - 'actions/attest@v4.2.2'
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-dotnet@v6.1.0'
-        - 'actions/setup-node@v7.1.0'
+        - 'actions/setup-node@v7.2.0'
         - 'actions/upload-artifact@v7.0.2'
         - 'anchore/sbom-action@v0.24.4'
         - 'azure/login@v3.1.0'
@@ -57,7 +57,7 @@ workflows:
         - 'zizmorcore/zizmor-action@v0.9.2'
     '.github/workflows/npm-audit-fix.yml':
         - 'actions/checkout@v7.0.1'
-        - 'actions/setup-node@v7.1.0'
+        - 'actions/setup-node@v7.2.0'
         - 'martincostello/github-automation@get-github-token/v4.3.3'
 dependencies:
     'actions/attest@v4.2.2':
@@ -105,9 +105,9 @@ dependencies:
         commit: 'sha1-0f4a354dd5547a28c70b7853dbd95d5b67886e73'
         owner_id: 44036562
         repo_id: 192625306
-    'actions/setup-node@v7.1.0':
-        ref: 'v7.1.0'
-        commit: 'sha1-949feb2413d6458794dcd2491c4babbbce0c15c1'
+    'actions/setup-node@v7.2.0':
+        ref: 'v7.2.0'
+        commit: 'sha1-8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce'
         owner_id: 44036562
         repo_id: 189476904
     'actions/upload-artifact@v7.0.2':
