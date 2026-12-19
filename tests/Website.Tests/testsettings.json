@@ -12,20 +12,13 @@
     "Analytics": {
       "Google": "G-8BFJ58KB5F"
     },
-    "CertificateTransparency": {
-      "Enforce": false,
-      "MaxAge": "00.00:30:00"
-    },
     "ContentSecurityPolicyOrigins": {},
     "ExternalLinks": {
       "Api": "https://api.martincostello.com/",
       "Blog": "https://blog.martincostello.com/",
       "Cdn": "https://cdn.martincostello.com/",
       "Reports": {
-        "ContentSecurityPolicy": "",
-        "ContentSecurityPolicyReportOnly": "",
-        "ExpectCTEnforce": "",
-        "ExpectCTReportOnly": ""
+        "ContentSecurityPolicy": ""
       }
     },
     "Metadata": {

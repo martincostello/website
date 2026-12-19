@@ -3,6 +3,7 @@
 
 using MartinCostello.Website.Extensions;
 using MartinCostello.Website.Options;
+using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.Extensions.Options;
 using Microsoft.Net.Http.Headers;
 
@@ -22,16 +23,6 @@ public sealed class CustomHttpHeadersMiddleware
     /// The current <c>Content-Security-Policy</c> HTTP response header value. This field is read-only.
     /// </summary>
     private readonly string _contentSecurityPolicy;
-
-    /// <summary>
-    /// The current <c>Content-Security-Policy-Report-Only</c> HTTP response header value. This field is read-only.
-    /// </summary>
-    private readonly string _contentSecurityPolicyReportOnly;
-
-    /// <summary>
-    /// The current <c>Expect-CT</c> HTTP response header value. This field is read-only.
-    /// </summary>
-    private readonly string _expectCTValue;
 
     /// <summary>
     /// The name of the current hosting environment. This field is read-only.
@@ -66,11 +57,7 @@ public sealed class CustomHttpHeadersMiddleware
         _isProduction = environment.IsProduction();
         _environmentName = config.AzureEnvironment();
 
-        _contentSecurityPolicy = BuildContentSecurityPolicy(_isProduction, false, options.Value);
-        _contentSecurityPolicyReportOnly = BuildContentSecurityPolicy(_isProduction, true, options.Value);
-
-        _expectCTValue = BuildExpectCT(options.Value);
-
+        _contentSecurityPolicy = BuildContentSecurityPolicy(_isProduction, options.Value);
         _onStarting = SetHeaders;
     }
 
@@ -91,12 +78,11 @@ public sealed class CustomHttpHeadersMiddleware
     /// Builds the Content Security Policy to use for the website.
     /// </summary>
     /// <param name="isProduction">Whether the current environment is production.</param>
-    /// <param name="isReport">Whether the policy is being generated for the report.</param>
     /// <param name="options">The current site configuration options.</param>
     /// <returns>
     /// A <see cref="string"/> containing the Content Security Policy to use.
     /// </returns>
-    private static string BuildContentSecurityPolicy(bool isProduction, bool isReport, SiteOptions options)
+    private static string BuildContentSecurityPolicy(bool isProduction, SiteOptions options)
     {
         var cdn = GetCdnOriginForContentSecurityPolicy(options);
 
@@ -144,7 +130,7 @@ public sealed class CustomHttpHeadersMiddleware
             builder.Append(';');
         }
 
-        if (!isReport && isProduction)
+        if (isProduction)
         {
             builder.Append("upgrade-insecure-requests;");
         }
@@ -152,47 +138,6 @@ public sealed class CustomHttpHeadersMiddleware
         if (options.ExternalLinks?.Reports?.ContentSecurityPolicy is { } reportUri)
         {
             builder.Append(CultureInfo.InvariantCulture, $"report-uri {reportUri};");
-        }
-
-        return builder.ToString();
-    }
-
-    /// <summary>
-    /// Builds the value to use for the <c>Expect-CT</c> HTTP response header.
-    /// </summary>
-    /// <param name="options">The current site configuration options.</param>
-    /// <returns>
-    /// A <see cref="string"/> containing the <c>Expect-CT</c> value to use.
-    /// </returns>
-    private static string BuildExpectCT(SiteOptions options)
-    {
-        var builder = new StringBuilder();
-
-        bool enforce = options.CertificateTransparency?.Enforce == true;
-
-        if (enforce)
-        {
-            builder.Append("enforce; ");
-        }
-
-        builder.AppendFormat(
-            CultureInfo.InvariantCulture,
-            "max-age={0};",
-            (int)(options.CertificateTransparency?.MaxAge.TotalSeconds ?? 0));
-
-        if (enforce)
-        {
-            if (options.ExternalLinks?.Reports?.ExpectCTEnforce is { } enforceUri)
-            {
-                builder.Append(CultureInfo.InvariantCulture, $" report-uri {enforceUri}");
-            }
-        }
-        else
-        {
-            if (options.ExternalLinks?.Reports?.ExpectCTReportOnly is { } reportUri)
-            {
-                builder.Append(CultureInfo.InvariantCulture, $" report-uri {reportUri}");
-            }
         }
 
         return builder.ToString();
@@ -256,7 +201,6 @@ public sealed class CustomHttpHeadersMiddleware
         context.Response.Headers.Remove(HeaderNames.XPoweredBy);
 
         context.Response.Headers.ContentSecurityPolicy = _contentSecurityPolicy;
-        context.Response.Headers.ContentSecurityPolicyReportOnly = _contentSecurityPolicyReportOnly;
 
         context.Response.Headers["Cross-Origin-Embedder-Policy"] = "unsafe-none";
         context.Response.Headers["Cross-Origin-Opener-Policy"] = "same-origin";
@@ -267,12 +211,6 @@ public sealed class CustomHttpHeadersMiddleware
         context.Response.Headers.XContentTypeOptions = "nosniff";
         context.Response.Headers["X-Download-Options"] = "noopen";
         context.Response.Headers.XFrameOptions = "DENY";
-        context.Response.Headers.XXSSProtection = "1; mode=block";
-
-        if (context.Request.IsHttps)
-        {
-            context.Response.Headers["Expect-CT"] = _expectCTValue;
-        }
 
 #if DEBUG
         context.Response.Headers["X-Debug"] = "true";
@@ -286,6 +224,11 @@ public sealed class CustomHttpHeadersMiddleware
         context.Response.Headers["X-Instance"] = ApplicationMetadata.MachineName;
         context.Response.Headers["X-Request-Id"] = context.TraceIdentifier;
         context.Response.Headers["X-Revision"] = GitMetadata.Commit;
+
+        if (context.GetEndpoint()?.Metadata.GetMetadata<IOutputCachePolicy>() is not null)
+        {
+            context.Response.Headers.CacheControl = "public, max-age=300";
+        }
 
         return Task.CompletedTask;
     }

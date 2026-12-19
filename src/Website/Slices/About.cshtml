@@ -9,10 +9,7 @@
 <div class="row">
     <div class="col-md-4">
         <br />
-        <noscript>
-            <img class="img-fluid mx-auto d-block" height="300" width="288" src="@(image)" alt="@(options.Metadata?.Author?.Name)" title="@(options.Metadata?.Author?.Name)" />
-        </noscript>
-        <img class="img-fluid mx-auto d-block lazy" height="300" width="288" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-original="@(image)" alt="@(options.Metadata?.Author?.Name)" title="@(options.Metadata?.Author?.Name)" />
+        <img class="img-fluid mx-auto d-block" height="300" width="288" src="@(image)" loading="lazy" alt="@(options.Metadata?.Author?.Name)" title="@(options.Metadata?.Author?.Name)" />
     </div>
     <div class="col-md-8">
         <h1>About Martin</h1>

@@ -13,6 +13,28 @@ namespace MartinCostello.Website.Integration.UI;
 [Collection<HttpServerCollection>]
 public sealed class ToolPageTests(HttpServerFixture fixture, ITestOutputHelper outputHelper) : BrowserTest(fixture, outputHelper)
 {
+    [Fact]
+    public async Task Initial_Guid_Is_Different_For_Each_Visit()
+    {
+        // Arrange
+        var guids = new HashSet<Guid>();
+
+        for (int i = 0; i < 3; i++)
+        {
+            await AtPageAsync<ToolsPage>(
+                async (page) =>
+                {
+                    // Act
+                    string? actual = await page.GuidGenerator().ValueAsync();
+
+                    // Assert
+                    Guid.TryParse(actual, out Guid guid).ShouldBeTrue();
+                    guid.ShouldNotBe(Guid.Empty);
+                    guids.Add(guid).ShouldBeTrue($"The GUID {guid} was generated for more than one visit.");
+                });
+        }
+    }
+
     [Theory]
     [InlineData("Default", false)]
     [InlineData("Default", true)]

@@ -32,16 +32,35 @@
     {
         if (name is "meta")
         {
-            var baseAddress = Options.Value.ExternalLinks?.Api ?? new("https://api.martincostello.com/", UriKind.Absolute);
-            <link name="api-guid" rel="nofollow" href="@(new Uri(baseAddress, "/tools/guid"))" />
-            <link name="api-hash" rel="nofollow" href="@(new Uri(baseAddress, "/tools/hash"))" />
-            <link name="api-machine-key" rel="nofollow" href="@(new Uri(baseAddress, "/tools/machinekey"))" />
-        }
-        else if (name is "scripts")
-        {
-            <script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.11/clipboard.min.js" integrity="sha512-7O5pXpc0oCRrxk8RUfDYFgn0nO1t+jLuIOQdOMRp4APB7uZ4vSjspzp5y6YDtDs4VzUSTbWzBFZ/LKJhnyFOKw==" crossorigin="anonymous" defer></script>
+            var links = GetApiLinks(Options.Value.ExternalLinks?.Api);
+
+            <link name="api-guid" rel="nofollow" href="@(links.Guid)" />
+            <link name="api-hash" rel="nofollow" href="@(links.Hash)" />
+            <link name="api-machine-key" rel="nofollow" href="@(links.MachineKey)" />
         }
 
         return Task.CompletedTask;
     }
+
+    private static ApiLinks? _apiLinks;
+
+    private static ApiLinks GetApiLinks(Uri? api)
+    {
+        var links = _apiLinks;
+
+        if (links is null || !ReferenceEquals(links.Api, api))
+        {
+            var baseAddress = api ?? new("https://api.martincostello.com/", UriKind.Absolute);
+
+            _apiLinks = links = new(
+                api,
+                new Uri(baseAddress, "/tools/guid").ToString(),
+                new Uri(baseAddress, "/tools/hash").ToString(),
+                new Uri(baseAddress, "/tools/machinekey").ToString());
+        }
+
+        return links;
+    }
+
+    private sealed record ApiLinks(Uri? Api, string Guid, string Hash, string MachineKey);
 }

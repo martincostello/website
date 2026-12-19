@@ -70,18 +70,3 @@
 .no-resize {
     resize: none;
 }
-
-img.lazy[data-original] {
-    opacity: 0;
-}
-
-img.lazy:not([data-original]) {
-    opacity: 1;
-    transition: opacity 1s ease-in-out 0.2s;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    img.lazy:not([data-original]) {
-        transition: none;
-    }
-}
