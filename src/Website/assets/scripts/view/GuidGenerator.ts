@@ -32,6 +32,12 @@ export class GuidGenerator extends Generator {
             this.text = document.getElementById(
                 'text-guid'
             ) as HTMLInputElement;
+
+            if (this.text && !this.text.value && 'randomUUID' in crypto) {
+                const guid = crypto.randomUUID();
+                this.text.value = guid;
+                this.text.setAttribute('value', guid);
+            }
         }
     }
 
