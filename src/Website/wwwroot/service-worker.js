@@ -3,37 +3,14 @@
 
 "use strict";
 
-console.log("Started Service Worker.", self);
-
-self.addEventListener("install", function (event) {
-    event.waitUntil(
-        caches.open("martincostello.com").then(function (cache) {
-            return cache.addAll([
-                "/",
-                "/assets/css/main.css",
-                "/assets/js/main.js"
-            ]);
-        }).then(function () {
-            return self.skipWaiting();
-        })
-    );
-    console.log("Installed Service Worker.");
+self.addEventListener("install", function () {
+    self.skipWaiting();
 });
 
 self.addEventListener("activate", function (event) {
-    console.log("Activated Service Worker.");
-});
-
-/*
-self.addEventListener("fetch", function (event) {
-    if (event.request.method !== "GET") {
-        return;
-    }
-    event.respondWith(
-        caches.match(event.request)
-            .then(function (response) {
-                return response || fetch(event.request);
-            })
+    event.waitUntil(
+        caches.delete("martincostello.com").then(function () {
+            return self.registration.unregister();
+        })
     );
 });
-*/

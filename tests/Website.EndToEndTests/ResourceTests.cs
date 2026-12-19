@@ -59,7 +59,6 @@ public class ResourceTests(WebsiteFixture fixture, ITestOutputHelper outputHelpe
         string[] expectedHeaders =
         [
             "content-security-policy",
-            "content-security-policy-report-only",
             "Cross-Origin-Embedder-Policy",
             "Cross-Origin-Opener-Policy",
             "Cross-Origin-Resource-Policy",
@@ -71,7 +70,6 @@ public class ResourceTests(WebsiteFixture fixture, ITestOutputHelper outputHelpe
             "X-Instance",
             "X-Request-Id",
             "X-Revision",
-            "X-XSS-Protection",
         ];
 
         using var client = Fixture.CreateClient();

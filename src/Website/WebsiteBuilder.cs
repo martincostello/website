@@ -42,6 +42,20 @@ public static class WebsiteBuilder
 
     private static readonly bool IsPrivilegedProcess = Environment.IsPrivilegedProcess;
 
+    private static readonly string VersionedAssetQuery = $"?v={GitMetadata.Commit}";
+
+    private static readonly Func<object, Task> CacheVersionedAsset = static (state) =>
+    {
+        var response = ((HttpContext)state).Response;
+
+        if (response.StatusCode is StatusCodes.Status200OK or StatusCodes.Status304NotModified)
+        {
+            response.Headers.CacheControl = "public, max-age=31536000, immutable";
+        }
+
+        return Task.CompletedTask;
+    };
+
     /// <summary>
     /// Adds website services to the specified <see cref="WebApplicationBuilder"/>.
     /// </summary>
@@ -167,10 +181,30 @@ public static class WebsiteBuilder
         app.UseResponseCompression();
         app.UseOutputCache();
 
-        app.UseRewriter(new RewriteOptions().AddRedirectToNonWww());
+        app.UseRewriter(new RewriteOptions().AddRedirectToNonWwwPermanent());
 
-        app.MapStaticAssets("Website.staticwebassets.endpoints.json")
-           .ShortCircuit();
+        var staticAssets = app.MapStaticAssets("Website.staticwebassets.endpoints.json");
+
+        if (!isDevelopment)
+        {
+            staticAssets.Add(static (builder) =>
+            {
+                if (builder.RequestDelegate is { } next)
+                {
+                    builder.RequestDelegate = (context) =>
+                    {
+                        if (string.Equals(context.Request.QueryString.Value, VersionedAssetQuery, StringComparison.Ordinal))
+                        {
+                            context.Response.OnStarting(CacheVersionedAsset, context);
+                        }
+
+                        return next(context);
+                    };
+                }
+            });
+        }
+
+        staticAssets.ShortCircuit();
 
         string[] appSiteAssociationPaths = ["/.well-known/apple-app-site-association", "apple-app-site-association"];
 

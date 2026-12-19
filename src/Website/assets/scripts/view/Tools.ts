@@ -21,15 +21,36 @@ export class Tools {
         this.hash.initialize();
         this.key.initialize();
 
-        if ('ClipboardJS' in window) {
-            const selector = '.copy-button';
-            const copyButton = document.querySelector(selector);
+        if (navigator.clipboard) {
+            const buttons = document.querySelectorAll('.copy-button');
 
-            const clipboard: any = window['ClipboardJS' as any];
-            new clipboard(selector);
-            copyButton!.addEventListener('click', (event) => {
-                event.preventDefault();
-            });
+            for (const button of buttons) {
+                button.addEventListener('click', async (event) => {
+                    event.preventDefault();
+                    await this.copy(button);
+                });
+            }
+        }
+    }
+
+    private async copy(button: Element): Promise<void> {
+        const selector = button.getAttribute('data-clipboard-target');
+        const target = selector ? document.querySelector(selector) : null;
+
+        if (!target) {
+            return;
+        }
+
+        const text =
+            target instanceof HTMLInputElement ||
+            target instanceof HTMLTextAreaElement
+                ? target.value
+                : target.textContent;
+
+        try {
+            await navigator.clipboard.writeText(text ?? '');
+        } catch (err: any) {
+            console.warn('Failed to copy text to the clipboard: ', err);
         }
     }
 }

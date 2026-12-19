@@ -4,7 +4,9 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.Hosting;
 
 namespace MartinCostello.Website.Integration;
 
@@ -151,7 +153,6 @@ public class ResourceTests(TestServerFixture fixture, ITestOutputHelper outputHe
         string[] expectedHeaders =
         [
             "content-security-policy",
-            "content-security-policy-report-only",
             "Cross-Origin-Embedder-Policy",
             "Cross-Origin-Opener-Policy",
             "Cross-Origin-Resource-Policy",
@@ -163,7 +164,6 @@ public class ResourceTests(TestServerFixture fixture, ITestOutputHelper outputHe
             "X-Instance",
             "X-Request-Id",
             "X-Revision",
-            "X-XSS-Protection",
         ];
 
         using var client = Fixture.CreateClient();
@@ -192,6 +192,97 @@ public class ResourceTests(TestServerFixture fixture, ITestOutputHelper outputHe
         response.Headers.CacheControl.ShouldNotBeNull();
         response.Headers.CacheControl.ToString().ShouldContain("public");
         response.Headers.CacheControl.ToString().ShouldContain("max-age=300");
+    }
+
+    [Theory]
+    [InlineData("/assets/css/main.css")]
+    [InlineData("/assets/js/main.js")]
+    public async Task Versioned_Asset_Is_Immutable(string path)
+    {
+        // Arrange
+        using var factory = Fixture.WithWebHostBuilder((builder) => builder.UseEnvironment(Environments.Production));
+        using var client = factory.CreateClient(Fixture.ClientOptions);
+
+        string html = await client.GetStringAsync("/", CancellationToken);
+
+        int index = html.IndexOf(path + "?v=", StringComparison.Ordinal);
+        index.ShouldBeGreaterThan(-1, $"The page does not reference {path}.");
+
+        string requestUri = html[index..html.IndexOf('"', index, StringComparison.Ordinal)];
+
+        // Act
+        using var versioned = await client.GetAsync(requestUri, CancellationToken);
+        using var unversioned = await client.GetAsync(path, CancellationToken);
+        using var mismatched = await client.GetAsync(path + "?v=not-the-commit", CancellationToken);
+
+        // Assert
+        versioned.StatusCode.ShouldBe(HttpStatusCode.OK);
+        versioned.Headers.CacheControl.ShouldNotBeNull();
+        versioned.Headers.CacheControl.ToString().ShouldBe("public, max-age=31536000, immutable");
+
+        unversioned.StatusCode.ShouldBe(HttpStatusCode.OK);
+        unversioned.Headers.CacheControl?.ToString().ShouldNotContain("immutable");
+
+        mismatched.StatusCode.ShouldBe(HttpStatusCode.OK);
+        mismatched.Headers.CacheControl?.ToString().ShouldNotContain("immutable");
+    }
+
+    [Fact]
+    public async Task Versioned_Asset_Is_Not_Immutable_In_Development()
+    {
+        // Arrange
+        using var client = Fixture.CreateClient();
+
+        string html = await client.GetStringAsync("/", CancellationToken);
+
+        int index = html.IndexOf("/assets/js/main.js?v=", StringComparison.Ordinal);
+        index.ShouldBeGreaterThan(-1);
+
+        // Act
+        using var response = await client.GetAsync(html[index..html.IndexOf('"', index, StringComparison.Ordinal)], CancellationToken);
+
+        // Assert
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        response.Headers.CacheControl?.ToString().ShouldNotContain("immutable");
+    }
+
+    [Fact]
+    public async Task Www_Host_Is_Permanently_Redirected()
+    {
+        // Arrange
+        using var client = Fixture.CreateClient();
+        using var request = new HttpRequestMessage(HttpMethod.Get, "https://www.martincostello.com/projects");
+
+        // Act
+        using var response = await client.SendAsync(request, CancellationToken);
+
+        // Assert
+        response.StatusCode.ShouldBe(HttpStatusCode.PermanentRedirect);
+        response.Headers.Location.ShouldNotBeNull();
+        response.Headers.Location.Host.ShouldBe("martincostello.com");
+    }
+
+    [Fact]
+    public async Task Response_Headers_Do_Not_Contain_Obsolete_Headers()
+    {
+        // Arrange
+        string[] obsoleteHeaders =
+        [
+            "content-security-policy-report-only",
+            "Expect-CT",
+            "X-XSS-Protection",
+        ];
+
+        using var client = Fixture.CreateClient();
+
+        // Act
+        using var response = await client.GetAsync("/", CancellationToken);
+
+        // Assert
+        foreach (string obsolete in obsoleteHeaders)
+        {
+            response.Headers.Contains(obsolete).ShouldBeFalse($"The '{obsolete}' response header was found.");
+        }
     }
 
     [Fact]

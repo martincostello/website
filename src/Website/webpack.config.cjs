@@ -1,5 +1,4 @@
 const path = require('path');
-const webpack = require('webpack');
 const cssMinimizerPlugin = require('css-minimizer-webpack-plugin');
 const removeEmptyScriptsPlugin = require('webpack-remove-empty-scripts');
 
@@ -34,7 +33,6 @@ module.exports = {
     },
     plugins: [
         new removeEmptyScriptsPlugin(),
-        new webpack.ContextReplacementPlugin(/moment[/\\]locale$/, /en-gb/),
     ],
     resolve: {
         extensions: ['.css', '.tsx', '.ts', '.js'],
