@@ -187,21 +187,7 @@ public static class WebsiteBuilder
 
         if (!isDevelopment)
         {
-            staticAssets.Add(static (builder) =>
-            {
-                if (builder.RequestDelegate is { } next)
-                {
-                    builder.RequestDelegate = (context) =>
-                    {
-                        if (string.Equals(context.Request.QueryString.Value, VersionedAssetQuery, StringComparison.Ordinal))
-                        {
-                            context.Response.OnStarting(CacheVersionedAsset, context);
-                        }
-
-                        return next(context);
-                    };
-                }
-            });
+            staticAssets.Add(CacheVersionedAssets);
         }
 
         staticAssets.ShortCircuit();
@@ -273,5 +259,25 @@ public static class WebsiteBuilder
         });
 
         return app;
+    }
+
+    private static void CacheVersionedAssets(EndpointBuilder builder)
+    {
+        var next = builder.RequestDelegate;
+
+        if (next is null)
+        {
+            return;
+        }
+
+        builder.RequestDelegate = (context) =>
+        {
+            if (string.Equals(context.Request.QueryString.Value, VersionedAssetQuery, StringComparison.Ordinal))
+            {
+                context.Response.OnStarting(CacheVersionedAsset, context);
+            }
+
+            return next(context);
+        };
     }
 }

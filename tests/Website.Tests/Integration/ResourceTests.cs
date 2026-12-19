@@ -183,6 +183,10 @@ public class ResourceTests(TestServerFixture fixture, ITestOutputHelper outputHe
     [InlineData("/home/about")]
     [InlineData("/projects")]
     [InlineData("/tools")]
+    [InlineData("/home/about/")]
+    [InlineData("/projects/")]
+    [InlineData("/tools/")]
+    [InlineData("/HOME/ABOUT")]
     public async Task Page_Has_Cache_Control_Header(string requestUri)
     {
         using var client = Fixture.CreateClient();
@@ -192,6 +196,20 @@ public class ResourceTests(TestServerFixture fixture, ITestOutputHelper outputHe
         response.Headers.CacheControl.ShouldNotBeNull();
         response.Headers.CacheControl.ToString().ShouldContain("public");
         response.Headers.CacheControl.ToString().ShouldContain("max-age=300");
+    }
+
+    [Theory]
+    [InlineData("/error")]
+    [InlineData("/not-found")]
+    [InlineData("/version")]
+    [InlineData("/gh")]
+    public async Task Other_Resources_Do_Not_Have_Page_Cache_Control_Header(string requestUri)
+    {
+        using var client = Fixture.CreateClient();
+
+        using var response = await client.GetAsync(requestUri, CancellationToken);
+
+        response.Headers.CacheControl?.ToString().ShouldNotContain("max-age=300");
     }
 
     [Theory]

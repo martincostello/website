@@ -3,6 +3,7 @@
 
 using MartinCostello.Website.Extensions;
 using MartinCostello.Website.Options;
+using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.Extensions.Options;
 using Microsoft.Net.Http.Headers;
 
@@ -224,10 +225,8 @@ public sealed class CustomHttpHeadersMiddleware
         context.Response.Headers["X-Request-Id"] = context.TraceIdentifier;
         context.Response.Headers["X-Revision"] = GitMetadata.Commit;
 
-        if (context.Request.Path.Equals("/") ||
-            context.Request.Path.Equals("/home/about") ||
-            context.Request.Path.Equals("/projects") ||
-            context.Request.Path.Equals("/tools"))
+        // The pages which are output cached can also be cached by the browser
+        if (context.GetEndpoint()?.Metadata.GetMetadata<IOutputCachePolicy>() is not null)
         {
             context.Response.Headers.CacheControl = "public, max-age=300";
         }
