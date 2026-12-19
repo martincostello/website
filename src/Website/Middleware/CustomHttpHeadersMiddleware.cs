@@ -287,6 +287,14 @@ public sealed class CustomHttpHeadersMiddleware
         context.Response.Headers["X-Request-Id"] = context.TraceIdentifier;
         context.Response.Headers["X-Revision"] = GitMetadata.Commit;
 
+        if (context.Request.Path.Equals("/") ||
+            context.Request.Path.Equals("/home/about") ||
+            context.Request.Path.Equals("/projects") ||
+            context.Request.Path.Equals("/tools"))
+        {
+            context.Response.Headers.CacheControl = "public, max-age=300";
+        }
+
         return Task.CompletedTask;
     }
 

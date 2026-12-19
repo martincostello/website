@@ -11,6 +11,7 @@ using MartinCostello.Website.Models;
 using MartinCostello.Website.Options;
 using MartinCostello.Website.Slices;
 using Microsoft.AspNetCore.CookiePolicy;
+using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.AspNetCore.Rewrite;
 
@@ -101,6 +102,15 @@ public static class WebsiteBuilder
             p.CompressionOptions.WindowLog2 = 16;
         });
 
+        builder.Services.AddOutputCache((options) =>
+        {
+            options.AddPolicy("WebsitePages", (policy) =>
+            {
+                policy.Expire(TimeSpan.FromMinutes(5));
+                policy.SetVaryByHeader("Host");
+            });
+        });
+
         builder.Services.AddResponseCompression((options) =>
         {
             options.EnableForHttps = true;
@@ -155,6 +165,7 @@ public static class WebsiteBuilder
         }
 
         app.UseResponseCompression();
+        app.UseOutputCache();
 
         app.UseRewriter(new RewriteOptions().AddRedirectToNonWww());
 
@@ -205,10 +216,14 @@ public static class WebsiteBuilder
 
         string[] methods = [HttpMethod.Get.Method, HttpMethod.Head.Method];
 
-        app.MapMethods("/", methods, () => Results.RazorSlice<Home>());
-        app.MapMethods("/home/about", methods, () => Results.RazorSlice<About>());
-        app.MapMethods("/projects", methods, () => Results.RazorSlice<Projects>());
-        app.MapMethods("/tools", methods, () => Results.RazorSlice<Tools>());
+        app.MapMethods("/", methods, () => Results.RazorSlice<Home>())
+           .CacheOutput("WebsitePages");
+        app.MapMethods("/home/about", methods, () => Results.RazorSlice<About>())
+           .CacheOutput("WebsitePages");
+        app.MapMethods("/projects", methods, () => Results.RazorSlice<Projects>())
+           .CacheOutput("WebsitePages");
+        app.MapMethods("/tools", methods, () => Results.RazorSlice<Tools>())
+           .CacheOutput("WebsitePages");
 
         app.MapMethods("/error", methods, (int? id) =>
         {

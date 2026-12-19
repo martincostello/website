@@ -178,6 +178,22 @@ public class ResourceTests(TestServerFixture fixture, ITestOutputHelper outputHe
         }
     }
 
+    [Theory]
+    [InlineData("/")]
+    [InlineData("/home/about")]
+    [InlineData("/projects")]
+    [InlineData("/tools")]
+    public async Task Page_Has_Cache_Control_Header(string requestUri)
+    {
+        using var client = Fixture.CreateClient();
+
+        using var response = await client.GetAsync(requestUri, CancellationToken);
+
+        response.Headers.CacheControl.ShouldNotBeNull();
+        response.Headers.CacheControl.ToString().ShouldContain("public");
+        response.Headers.CacheControl.ToString().ShouldContain("max-age=300");
+    }
+
     [Fact]
     public async Task Disallowed_Host_Is_Rejected()
     {

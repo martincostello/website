@@ -29,17 +29,6 @@ export class App {
         const tools = new Tools();
         tools.initialize();
 
-        setTimeout(() => {
-            const images = document.querySelectorAll('img.lazy');
-            for (const image of images) {
-                const url = image.getAttribute('data-original');
-                if (url) {
-                    image.setAttribute('src', encodeURI(url));
-                    image.removeAttribute('data-original');
-                }
-            }
-        }, 500);
-
         if ('serviceWorker' in navigator) {
             (navigator as any).serviceWorker
                 .register('/service-worker.js')
