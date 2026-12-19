@@ -225,7 +225,6 @@ public sealed class CustomHttpHeadersMiddleware
         context.Response.Headers["X-Request-Id"] = context.TraceIdentifier;
         context.Response.Headers["X-Revision"] = GitMetadata.Commit;
 
-        // The pages which are output cached can also be cached by the browser
         if (context.GetEndpoint()?.Metadata.GetMetadata<IOutputCachePolicy>() is not null)
         {
             context.Response.Headers.CacheControl = "public, max-age=300";
