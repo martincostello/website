@@ -41,5 +41,5 @@ export function relativeTime(
         }
     }
 
-    return 'a few seconds ago';
+    return seconds > 0 ? 'in a few seconds' : 'a few seconds ago';
 }

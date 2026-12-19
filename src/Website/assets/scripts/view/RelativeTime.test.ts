@@ -20,6 +20,10 @@ describe('relativeTime', () => {
         ['2025-12-19 12:00:00Z', '1 year ago'],
         ['2023-12-19 12:00:00Z', '3 years ago'],
         ['2026-12-19T11:00:00Z', '1 hour ago'],
+        ['2026-12-19 12:00:00Z', 'a few seconds ago'],
+        ['2026-12-19 12:00:30Z', 'in a few seconds'],
+        ['2026-12-19 12:01:00Z', 'in 1 minute'],
+        ['2026-12-19 14:00:00Z', 'in 2 hours'],
     ])('formats %s as "%s"', (timestamp, expected) => {
         expect(relativeTime(timestamp, now)).toBe(expected);
     });
