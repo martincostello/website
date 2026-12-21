@@ -17,7 +17,7 @@ workflows:
         - 'actions/setup-node@v7.2.0'
         - 'actions/upload-artifact@v7.0.2'
         - 'anchore/sbom-action@v0.24.4'
-        - 'azure/login@v3.1.0'
+        - 'azure/login@v3.1.1'
         - 'codecov/codecov-action@v7.1.1'
         - 'sigstore/cosign-installer@v4.1.4'
         - 'step-security/harden-runner@v2.24.1'
@@ -30,7 +30,7 @@ workflows:
         - 'aquasecurity/trivy-action@v0.36.0'
         - 'aws-actions/amazon-ecr-login@v2.2.1'
         - 'aws-actions/configure-aws-credentials@v6.3.3'
-        - 'azure/login@v3.1.0'
+        - 'azure/login@v3.1.1'
         - 'github/codeql-action@v4.39.7'
         - 'step-security/harden-runner@v2.24.1'
     '.github/workflows/dependency-review.yml':
@@ -42,7 +42,7 @@ workflows:
         - 'actions/github-script@v9.0.0'
         - 'actions/setup-dotnet@v6.1.0'
         - 'actions/upload-artifact@v7.0.2'
-        - 'azure/login@v3.1.0'
+        - 'azure/login@v3.1.1'
         - 'azure/webapps-deploy@v3.0.8'
         - 'sigstore/cosign-installer@v4.1.4'
         - 'step-security/harden-runner@v2.24.1'
@@ -146,9 +146,9 @@ dependencies:
         commit: 'sha1-789683517d297d8e6dae7a179e3ab5483a61a739'
         owner_id: 57468012
         repo_id: 220391287
-    'azure/login@v3.1.0':
-        ref: 'v3.1.0'
-        commit: 'sha1-a641126d1b8aa4d1fa005f4f92df94a3a4c4c906'
+    'azure/login@v3.1.1':
+        ref: 'v3.1.1'
+        commit: 'sha1-dd104cccd42cbd608de2c6d3d0c5822097a29b4e'
         owner_id: 6844498
         repo_id: 210798615
     'azure/webapps-deploy@v3.0.8':

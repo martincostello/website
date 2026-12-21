@@ -126,7 +126,7 @@ jobs:
         report_type: test_results
 
     - name: Azure log in
-      uses: azure/login@v3.1.0
+      uses: azure/login@v3.1.1
       if: env.PUBLISH_CONTAINER == 'true'
       with:
         client-id: ${{ secrets.AZURE_CLIENT_ID }}
