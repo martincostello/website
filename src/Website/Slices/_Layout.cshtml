@@ -15,6 +15,7 @@
 }
     @(await RenderPartialAsync<_Meta, MetaModel>(meta))
     @(await RenderPartialAsync<_Links, string>(canonicalUri))
+    @(await RenderPartialAsync<_Styles>())
     @await RenderSectionAsync("meta")
     <script type="text/javascript">
         if (self == top) {
@@ -31,7 +32,6 @@
         @await RenderBodyAsync()
         @(await RenderPartialAsync<_Footer>())
     </main>
-    @(await RenderPartialAsync<_StylesBody>())
     @(await RenderPartialAsync<_Scripts>())
     @(await RenderSectionAsync("scripts"))
 </body>
