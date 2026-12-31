@@ -1,5 +1,4 @@
 const path = require('path');
-const cssMinimizerPlugin = require('css-minimizer-webpack-plugin');
 const removeEmptyScriptsPlugin = require('webpack-remove-empty-scripts');
 
 module.exports = {
@@ -20,10 +19,6 @@ module.exports = {
     },
     optimization: {
         minimize: true,
-        minimizer: [
-            '...',
-            new cssMinimizerPlugin(),
-        ],
     },
     output: {
         cssFilename: '[name]/main.css',
